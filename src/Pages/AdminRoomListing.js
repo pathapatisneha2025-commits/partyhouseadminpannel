@@ -8,12 +8,22 @@ export default function AdminRoomsList() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
+  // EDIT STATE
+  const [editingRoom, setEditingRoom] = useState(null);
+  const [form, setForm] = useState({
+    name: "",
+    capacity: "",
+    price: "",
+    description: "",
+  });
+  const [file, setFile] = useState(null);
+
   const fetchRooms = async () => {
     setLoading(true);
     try {
       const res = await fetch(`${BASE_URL}/rooms/all`);
       const data = await res.json();
-      setRooms(data);
+      setRooms(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error(err);
       alert("Failed to fetch rooms");
@@ -27,160 +37,278 @@ export default function AdminRoomsList() {
 
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this room?")) return;
+
     try {
-      const res = await fetch(`${BASE_URL}/rooms/delete/${id}`, { method: "DELETE" });
+      const res = await fetch(`${BASE_URL}/rooms/delete/${id}`, {
+        method: "DELETE",
+      });
+
       const data = await res.json();
+
       if (res.ok) {
-        alert(data.message);
+        alert("Deleted successfully");
         fetchRooms();
       } else {
-        alert(data.error || "Failed to delete");
+        alert(data.error);
       }
     } catch (err) {
-      console.error(err);
       alert("Server error");
     }
   };
 
-  if (loading) return <h2 style={{ textAlign: "center", marginTop: "50px" }}>Loading rooms...</h2>;
+  // OPEN EDIT MODAL
+  const openEdit = (room) => {
+    setEditingRoom(room.id);
+    setForm({
+      name: room.name,
+      capacity: room.capacity,
+      price: room.price,
+      description: room.description || "",
+    });
+  };
+
+  // UPDATE API
+  const updateRoom = async () => {
+    const formData = new FormData();
+    formData.append("name", form.name);
+    formData.append("capacity", form.capacity);
+    formData.append("price", form.price);
+    formData.append("description", form.description);
+
+    if (file) {
+      formData.append("image_url", file);
+    }
+
+    const res = await fetch(`${BASE_URL}/rooms/update/${editingRoom}`, {
+      method: "PUT",
+      body: formData,
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert("Room updated successfully");
+      setEditingRoom(null);
+      setFile(null);
+      fetchRooms();
+    } else {
+      alert(data.error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div style={loaderStyle}>
+        Loading Rooms...
+      </div>
+    );
+  }
 
   return (
-  <div style={{ padding: "40px", fontFamily: "'Segoe UI', sans-serif" }}>
-    <h1 style={{ textAlign: "center", marginBottom: "30px", fontSize: "32px" }}>
-      Rooms Management
-    </h1>
+    <div style={pageStyle}>
+      <h1 style={titleStyle}>🏨 Rooms Management</h1>
 
-    {/* Add Room Button */}
-    <div style={{ textAlign: "right", marginBottom: "20px" }}>
-      <button
-        onClick={() => navigate("/admin/rooms")}
-        style={{
-          padding: "12px 25px",
-          borderRadius: "10px",
-          border: "none",
-          background: "#4f46e5",
-          color: "#fff",
-          fontSize: "16px",
-          fontWeight: "600",
-          cursor: "pointer",
-          boxShadow: "0 4px 10px rgba(0,0,0,0.15)"
-        }}
-      >
-        + Add Room
-      </button>
-    </div>
+      <div style={grid}>
+        {rooms.map((r) => (
+          <div key={r.id} style={card}>
+            <img src={r.image_url} style={img} />
 
-    {/* Table Container */}
-    <div
-      style={{
-        border: "1px solid #e5e7eb",
-        borderRadius: "12px",
-        overflow: "hidden",
-        background: "#fff",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.05)"
-      }}
-    >
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead style={{ background: "#f9fafb" }}>
-          <tr>
-            <th style={thStyle}>Image</th>
-            <th style={thStyle}>Room Name</th>
-            <th style={thStyle}>Capacity</th>
-            <th style={thStyle}>Price</th>
-            <th style={thStyle}>Actions</th>
-          </tr>
-        </thead>
+            <div style={{ padding: 15 }}>
+              <h3>{r.name}</h3>
+              <p>👥 Capacity: {r.capacity}</p>
+              <p>💰 ₹{r.price}</p>
 
-        <tbody>
-          {rooms.map((r, index) => (
-            <tr
-              key={r.id}
-              style={{
-                background: index % 2 === 0 ? "#fff" : "#f8f8f8",
-                transition: "0.2s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "#eef2ff")}
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background =
-                  index % 2 === 0 ? "#fff" : "#f8f8f8")
-              }
-            >
-              {/* Image */}
-              <td style={{ ...tdStyle, width: "120px" }}>
-                <img
-                  src={r.image_url || "https://via.placeholder.com/80"}
-                  alt="room"
-                  style={{
-                    width: "80px",
-                    height: "80px",
-                    borderRadius: "10px",
-                    objectFit: "cover",
-                    border: "1px solid #ddd",
-                  }}
-                />
-              </td>
-
-              <td style={tdStyle}>{r.name}</td>
-              <td style={tdStyle}>{r.capacity}</td>
-              <td style={{ ...tdStyle, fontWeight: "bold" }}>₹{r.price}</td>
-
-              <td style={tdStyle}>
-                <button
-                  onClick={() => navigate(`/admin/edit-room/${r.id}`)}
-                  style={{
-                    ...actionBtn,
-                    background: "#10b981",
-                    color: "#fff"
-                  }}
-                >
+              <div style={btnRow}>
+                <button style={editBtn} onClick={() => openEdit(r)}>
                   Edit
                 </button>
 
                 <button
+                  style={deleteBtn}
                   onClick={() => handleDelete(r.id)}
-                  style={{
-                    ...actionBtn,
-                    background: "#ef4444",
-                    color: "#fff"
-                  }}
                 >
                   Delete
                 </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-);
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
 
+      {/* MODAL */}
+      {editingRoom && (
+        <div style={modalOverlay}>
+          <div style={modal}>
+            <h2>Edit Room</h2>
+
+            <input
+              style={input}
+              placeholder="Name"
+              value={form.name}
+              onChange={(e) =>
+                setForm({ ...form, name: e.target.value })
+              }
+            />
+
+            <input
+              style={input}
+              placeholder="Capacity"
+              value={form.capacity}
+              onChange={(e) =>
+                setForm({ ...form, capacity: e.target.value })
+              }
+            />
+
+            <input
+              style={input}
+              placeholder="Price"
+              value={form.price}
+              onChange={(e) =>
+                setForm({ ...form, price: e.target.value })
+              }
+            />
+
+            <textarea
+              style={input}
+              placeholder="Description"
+              value={form.description}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
+            />
+
+            <input
+              type="file"
+              onChange={(e) => setFile(e.target.files[0])}
+            />
+
+            <div style={btnRow}>
+              <button style={saveBtn} onClick={updateRoom}>
+                Save
+              </button>
+
+              <button
+                style={cancelBtn}
+                onClick={() => setEditingRoom(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
-// --- Styles ---
-const thStyle = {
-  textAlign: "left",
-  padding: "15px",
-  fontSize: "15px",
-  color: "#374151",
-  fontWeight: "600",
-  borderBottom: "1px solid #e5e7eb"
+/* ================= STYLES ================= */
+
+const pageStyle = {
+  padding: 30,
+  fontFamily: "Segoe UI",
+  background: "#f4f6f8",
+  minHeight: "100vh",
 };
 
-const tdStyle = {
-  padding: "15px",
-  fontSize: "15px",
-  color: "#111827",
-  borderBottom: "1px solid #f1f5f9"
+const titleStyle = {
+  textAlign: "center",
+  marginBottom: 30,
+  fontSize: 32,
 };
 
-const actionBtn = {
-  padding: "8px 14px",
-  borderRadius: "8px",
+const grid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+  gap: 20,
+};
+
+const card = {
+  background: "#fff",
+  borderRadius: 15,
+  overflow: "hidden",
+  boxShadow: "0 10px 25px rgba(0,0,0,0.08)",
+};
+
+const img = {
+  width: "100%",
+  height: 180,
+  objectFit: "cover",
+};
+
+const btnRow = {
+  display: "flex",
+  gap: 10,
+  marginTop: 10,
+};
+
+const editBtn = {
+  flex: 1,
+  padding: 10,
   border: "none",
-  fontSize: "14px",
-  marginRight: "10px",
+  background: "#10b981",
+  color: "#fff",
+  borderRadius: 8,
   cursor: "pointer",
-  fontWeight: "600",
-  transition: "0.2s",
+};
+
+const deleteBtn = {
+  flex: 1,
+  padding: 10,
+  border: "none",
+  background: "#ef4444",
+  color: "#fff",
+  borderRadius: 8,
+  cursor: "pointer",
+};
+
+const modalOverlay = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  background: "rgba(0,0,0,0.5)",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+};
+
+const modal = {
+  background: "#fff",
+  padding: 25,
+  borderRadius: 12,
+  width: 400,
+  display: "flex",
+  flexDirection: "column",
+  gap: 10,
+};
+
+const input = {
+  padding: 10,
+  border: "1px solid #ccc",
+  borderRadius: 8,
+};
+
+const saveBtn = {
+  flex: 1,
+  padding: 10,
+  background: "#4f46e5",
+  color: "#fff",
+  border: "none",
+  borderRadius: 8,
+};
+
+const cancelBtn = {
+  flex: 1,
+  padding: 10,
+  background: "#6b7280",
+  color: "#fff",
+  border: "none",
+  borderRadius: 8,
+};
+
+const loaderStyle = {
+  textAlign: "center",
+  padding: 100,
+  fontSize: 20,
 };
