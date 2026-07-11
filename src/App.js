@@ -6,6 +6,7 @@ import AdminRoomsList from "./Pages/AdminRoomListing";
 import AdminBookingCalendar from "./Pages/AdminBookingsCalander";
 import AdminLogin from "./Pages/AdminLogin";
 import AdminRegister from "./Pages/AdminRegisterPage";
+import AdminContactPage from "./Pages/AdminContactmessages";
 
 function App() {
   return (
@@ -19,6 +20,8 @@ function App() {
       <Route path="rooms" element={<AdminAddingRooms />} />
       <Route path="rooms-list" element={<AdminRoomsList />} />
       <Route path="/admin/bookings/calendar" element={<AdminBookingCalendar />} />
+            <Route path="/admin/bookings/contact" element={<AdminContactPage/>} />
+
 
     </Route>
 

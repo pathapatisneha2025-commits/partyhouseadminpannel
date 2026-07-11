@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-const BASE_URL = "https://partyhousedatabase.onrender.com";
+const BASE_URL = "https://partyhousedatabase-rpft.onrender.com";
 
 export default function AdminAddingRooms() {
   const { id } = useParams(); // if editing
@@ -21,16 +21,18 @@ export default function AdminAddingRooms() {
     if (id) {
       fetch(`${BASE_URL}/rooms/${id}`)
         .then(res => res.json())
-        .then(data => {
-          setFormData({
-            name: data.name,
-            capacity: data.capacity,
-            price: data.price,
-            description: data.description,
-            image_file: null,
-            image_url: data.image_url || "",
-          });
-        })
+      .then(data => {
+  console.log("ROOM DATA:", data);
+
+  setFormData({
+    name: data?.name || "",
+    capacity: data?.capacity || "",
+    price: data?.price || "",
+    description: data?.description || "",
+    image_file: null,
+    image_url: data?.image_url || "",
+  });
+})
         .catch(err => console.error(err));
     }
   }, [id]);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const BASE_URL = "https://partyhousedatabase.onrender.com";
+const BASE_URL = "https://partyhousedatabase-rpft.onrender.com";
 
 export default function AdminRoomsList() {
   const [rooms, setRooms] = useState([]);
@@ -66,7 +66,15 @@ export default function AdminRoomsList() {
       description: room.description || "",
     });
   };
-
+const addBtn = {
+  padding: "10px 18px",
+  background: "#3b82f6",
+  color: "#fff",
+  border: "none",
+  borderRadius: "8px",
+  cursor: "pointer",
+  fontWeight: "bold",
+};
   // UPDATE API
   const updateRoom = async () => {
     const formData = new FormData();
@@ -106,8 +114,16 @@ export default function AdminRoomsList() {
 
   return (
     <div style={pageStyle}>
-      <h1 style={titleStyle}>🏨 Rooms Management</h1>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+  <h1 style={titleStyle}>🏨 Rooms Management</h1>
 
+  <button
+    onClick={() => navigate("/admin/rooms")}
+    style={addBtn}
+  >
+    + Add Room
+  </button>
+</div>
       <div style={grid}>
         {rooms.map((r) => (
           <div key={r.id} style={card}>

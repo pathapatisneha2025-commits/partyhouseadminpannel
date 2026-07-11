@@ -3,7 +3,7 @@ import { Calendar, momentLocalizer } from "react-big-calendar";
 import moment from "moment";
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 
-const BASE_URL = "https://partyhousedatabase.onrender.com";
+const BASE_URL = "https://partyhousedatabase-rpft.onrender.com";
 const localizer = momentLocalizer(moment);
 
 export default function AdminBookingCalendar() {

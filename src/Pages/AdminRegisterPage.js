@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
-const BASE_URL = "https://partyhousedatabase.onrender.com";
+const BASE_URL = "https://partyhousedatabase-rpft.onrender.com";
 
 export default function AdminRegister() {
   const navigate = useNavigate();

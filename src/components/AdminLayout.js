@@ -1,7 +1,7 @@
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import { FiLogOut, FiCalendar, FiHome, FiBox } from "react-icons/fi"; // icons
 
-const BASE_URL = "https://partyhousedatabase.onrender.com";
+const BASE_URL = "https://partyhousedatabase-rpft.onrender.com";
 
 const AdminLayout = () => {
   const navigate = useNavigate();
@@ -10,7 +10,9 @@ const AdminLayout = () => {
   const navItems = [
     { name: "Bookings", path: "/admin/bookings", icon: <FiHome /> },
     { name: "Rooms", path: "/admin/rooms-list", icon: <FiBox /> },
-    { name: "Booking Calendar", path: "/admin/bookings/calendar", icon: <FiCalendar /> },
+    { name: "Booking Calendar", path: "/admin/bookings/calendar", icon: <FiCalendar /> },  
+      { name: "Contact", path: "/admin/bookings/contact", icon: <FiCalendar /> },
+
   ];
 
   const handleLogout = async () => {
