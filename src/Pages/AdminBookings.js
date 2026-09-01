@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const BASE_URL = "https://partyhousedatabase-rpft.onrender.com";
+const BASE_URL = "https://api.ajpartyhouse.in";
 
 export default function AdminBookings() {
   const [bookings, setBookings] = useState([]);

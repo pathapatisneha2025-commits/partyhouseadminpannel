@@ -1,7 +1,7 @@
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import { FiLogOut, FiCalendar, FiHome, FiBox } from "react-icons/fi"; // icons
 
-const BASE_URL = "https://partyhousedatabase-rpft.onrender.com";
+const BASE_URL = "https://api.ajpartyhouse.in";
 
 const AdminLayout = () => {
   const navigate = useNavigate();
