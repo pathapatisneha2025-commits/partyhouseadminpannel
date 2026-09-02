@@ -14,16 +14,41 @@ export default function AdminBookings() {
     fetchBookings();
   }, []);
 
-  const fetchBookings = async () => {
-    try {
-      const res = await fetch(`${BASE_URL}/bookings/all`);
-      const data = await res.json();
-      setBookings(data);
-    } catch (err) {
-      alert("Failed to load bookings");
+const fetchBookings = async () => {
+  try {
+    setLoading(true);
+
+    const res = await fetch(`${BASE_URL}/bookings/all`);
+
+    const data = await res.json();
+
+    console.log("BOOKINGS API RESPONSE:", data);
+
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to fetch bookings");
     }
+
+    // Handle different API response formats
+    if (Array.isArray(data)) {
+      setBookings(data);
+    } else if (Array.isArray(data.bookings)) {
+      setBookings(data.bookings);
+    } else if (Array.isArray(data.data)) {
+      setBookings(data.data);
+    } else {
+      console.error("Unexpected bookings response:", data);
+      setBookings([]);
+      alert("Invalid bookings response from server");
+    }
+
+  } catch (err) {
+    console.error("FETCH BOOKINGS ERROR:", err);
+    setBookings([]);
+    alert("Failed to load bookings");
+  } finally {
     setLoading(false);
-  };
+  }
+};
 
   const updateStatus = async (id) => {
     const confirmUpdate = window.confirm("Mark this booking as CONFIRMED?");
